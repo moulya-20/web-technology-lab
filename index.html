@@ -1,0 +1,481 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Moulya - Resume and Bio-data</title>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #eef2f7;
+    color: #333;
+}
+
+header {
+    background: #152a4e;
+    color: white;
+    text-align: center;
+    padding: 35px 15px;
+}
+
+header h1 {
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+
+nav {
+    background: #284878;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    padding: 12px;
+    gap: 10px;
+}
+
+nav button {
+    color: white;
+    background: transparent;
+    border: none;
+    padding: 13px 25px;
+    font-size: 16px;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+nav button:hover,
+nav button.active {
+    background: #152a4e;
+}
+
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+}
+
+.container {
+    max-width: 900px;
+    margin: 35px auto;
+    padding: 35px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.10);
+}
+
+.home {
+    text-align: center;
+    padding: 80px 25px;
+}
+
+.home h2 {
+    font-size: 30px;
+    border: none;
+}
+
+h2 {
+    color: #152a4e;
+    margin: 25px 0 15px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #284878;
+}
+
+p {
+    line-height: 1.8;
+    margin-bottom: 12px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+}
+
+th, td {
+    border: 1px solid #cbd3df;
+    padding: 14px;
+    text-align: left;
+}
+
+th {
+    background: #dce6f5;
+    color: #152a4e;
+}
+
+tr:nth-child(even) {
+    background: #f5f7fb;
+}
+
+ul {
+    padding-left: 25px;
+    line-height: 2;
+}
+
+.btn {
+    background: #284878;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 13px 25px;
+    margin: 12px 5px;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.btn:hover {
+    background: #152a4e;
+}
+
+footer {
+    background: #152a4e;
+    color: white;
+    text-align: center;
+    padding: 20px;
+    margin-top: 40px;
+}
+
+@media(max-width: 600px) {
+    .container {
+        margin: 15px;
+        padding: 18px;
+    }
+
+    header h1 {
+        font-size: 23px;
+    }
+
+    nav button {
+        padding: 10px;
+        font-size: 14px;
+    }
+
+    table {
+        font-size: 12px;
+    }
+
+    th, td {
+        padding: 8px;
+        overflow-wrap: anywhere;
+    }
+}
+
+@media print {
+    header, nav, footer, .btn {
+        display: none !important;
+    }
+
+    body {
+        background: white;
+    }
+
+    .page {
+        display: none !important;
+    }
+
+    .page.active {
+        display: block !important;
+    }
+
+    .container {
+        box-shadow: none;
+        margin: 0;
+        max-width: 100%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>MY PERSONAL WEBSITE</h1>
+    <p>Resume and Bio-data Portfolio</p>
+    <p>Welcome, Moulya!</p>
+</header>
+
+<nav>
+    <button class="active" onclick="showPage('home',this)">HOME</button>
+    <button onclick="showPage('resume',this)">RESUME</button>
+    <button onclick="showPage('biodata',this)">BIO-DATA</button>
+</nav>
+
+<!-- HOME PAGE -->
+
+<section id="home" class="page active">
+
+<div class="container home">
+
+    <h2>Welcome to My Website</h2>
+
+    <h3>Hello! I am Moulya</h3>
+
+    <p>
+        Welcome to my personal portfolio website.
+        This website contains my Resume and Bio-data.
+    </p>
+
+    <p>
+        Here you can explore my educational qualifications,
+        technical skills, personal information and hobbies.
+    </p>
+
+    <button class="btn" onclick="showPage('resume')">
+        VIEW MY RESUME
+    </button>
+
+    <button class="btn" onclick="showPage('biodata')">
+        VIEW MY BIO-DATA
+    </button>
+
+</div>
+</section>
+
+<!-- RESUME PAGE -->
+
+<section id="resume" class="page">
+
+<div class="container">
+
+    <h2>MY RESUME</h2>
+
+    <h2>Personal Information</h2>
+
+    <table>
+        <tr>
+            <th>Name</th>
+            <td>Moulya</td>
+        </tr>
+
+        <tr>
+            <th>USN</th>
+            <td>4CI24CS034</td>
+        </tr>
+
+        <tr>
+            <th>Email</th>
+            <td>moulya@gmail.com</td>
+        </tr>
+
+        <tr>
+            <th>College</th>
+            <td>Coorg Institute of Technology, Ponnampet</td>
+        </tr>
+    </table>
+
+    <h2>Career Objective</h2>
+
+    <p>
+        To obtain a challenging opportunity where I can
+        improve my technical knowledge, develop new skills
+        and contribute to organizational growth.
+    </p>
+
+    <h2>Educational Qualifications</h2>
+
+    <table>
+        <tr>
+            <th>Qualification</th>
+            <th>Institution</th>
+            <th>Year</th>
+        </tr>
+
+        <tr>
+            <td>Degree</td>
+            <td>Coorg Institute of Technology, Ponnampet</td>
+            <td>Currently Pursuing</td>
+        </tr>
+
+        <tr>
+            <td>PUC</td>
+            <td>Your PUC College Name</td>
+            <td>Your Year</td>
+        </tr>
+
+        <tr>
+            <td>SSLC</td>
+            <td>Your School Name</td>
+            <td>Your Year</td>
+        </tr>
+    </table>
+
+    <h2>Technical Skills</h2>
+
+    <ul>
+        <li>HTML</li>
+        <li>CSS</li>
+        <li>JavaScript</li>
+        <li>Python</li>
+        <li>MS Office</li>
+    </ul>
+
+    <h2>Projects</h2>
+
+    <p>
+        Developed a Resume and Bio-data Website
+        using HTML, CSS, JavaScript and jQuery.
+    </p>
+
+    <h2>Personal Strengths</h2>
+
+    <ul>
+        <li>Hardworking</li>
+        <li>Quick Learner</li>
+        <li>Teamwork</li>
+        <li>Positive Attitude</li>
+    </ul>
+
+    <h2>Declaration</h2>
+
+    <p>
+        I hereby declare that all the information
+        provided above is true to the best of my knowledge.
+    </p>
+
+    <button class="btn" onclick="printPage('resume')">
+        PRINT RESUME
+    </button>
+
+</div>
+</section>
+
+<!-- BIO-DATA PAGE -->
+
+<section id="biodata" class="page">
+
+<div class="container">
+
+    <h2>MY BIO-DATA</h2>
+
+    <h2>Personal Details</h2>
+
+    <table>
+
+        <tr>
+            <th>Name</th>
+            <td>Moulya</td>
+        </tr>
+
+        <tr>
+            <th>USN</th>
+            <td>4CI24CS034</td>
+        </tr>
+
+        <tr>
+            <th>Date of Birth</th>
+            <td>20-09-2006</td>
+        </tr>
+
+        <tr>
+            <th>Nationality</th>
+            <td>Indian</td>
+        </tr>
+
+        <tr>
+            <th>College</th>
+            <td>Coorg Institute of Technology, Ponnampet</td>
+        </tr>
+
+        <tr>
+            <th>Email</th>
+            <td>moulya@gmail.com</td>
+        </tr>
+
+        <tr>
+            <th>Languages Known</th>
+            <td>Kannada, English, Hindi</td>
+        </tr>
+
+        <tr>
+            <th>Address</th>
+            <td>Not Provided</td>
+        </tr>
+
+        <tr>
+            <th>Hobbies</th>
+            <td>Reading, Music and Learning Technology</td>
+        </tr>
+
+    </table>
+
+    <h2>Strengths</h2>
+
+    <ul>
+        <li>Hardworking</li>
+        <li>Self Confidence</li>
+        <li>Quick Learner</li>
+        <li>Positive Attitude</li>
+    </ul>
+
+    <h2>Declaration</h2>
+
+    <p>
+        I declare that all the details mentioned above
+        are true and correct to the best of my knowledge.
+    </p>
+
+    <button class="btn" onclick="printPage('biodata')">
+        PRINT BIO-DATA
+    </button>
+
+</div>
+</section>
+
+<footer>
+    <p>Web Technology Lab Programming Assignment</p>
+    <p>© 2026 Moulya - Resume and Bio-data</p>
+</footer>
+
+<script>
+
+// JavaScript page navigation with jQuery
+
+function showPage(pageId, button) {
+
+    $(".page").removeClass("active").hide();
+
+    $("#" + pageId).addClass("active").fadeIn(400);
+
+    $("nav button").removeClass("active");
+
+    if (button) {
+        $(button).addClass("active");
+    } else {
+        $("nav button").each(function() {
+            if ($(this).text().trim() === pageId.toUpperCase()) {
+                $(this).addClass("active");
+            }
+        });
+    }
+
+    window.scrollTo(0, 0);
+}
+
+// Print selected page
+
+function printPage(pageId) {
+    showPage(pageId);
+    window.print();
+}
+
+// Document ready
+
+$(document).ready(function() {
+    console.log("Moulya's Website Loaded Successfully!");
+});
+
+</script>
+
+</body>
+</html>
