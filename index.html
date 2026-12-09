@@ -1,478 +1,523 @@
 
+<?php
+
+// PHP: Server-side form handling
+
+$errors = [];
+
+$data = [
+    "name" => "",
+    "email" => "",
+    "phone" => "",
+    "dob" => "",
+    "gender" => "",
+    "course" => "",
+    "notes" => ""
+];
+
+$submitted = false;
+
+function clean($value) {
+    return htmlspecialchars(trim($value), ENT_QUOTES, 'UTF-8');
+}
+
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+
+    foreach ($data as $key => $value) {
+        $data[$key] = clean($_POST[$key] ?? "");
+    }
+
+    // Validation
+    if ($data["name"] === "") {
+        $errors[] = "Full name is required.";
+    }
+
+    if (!filter_var($_POST["email"] ?? "", FILTER_VALIDATE_EMAIL)) {
+        $errors[] = "Enter a valid email address.";
+    }
+
+    if (!preg_match('/^[0-9]{10}$/', $_POST["phone"] ?? "")) {
+        $errors[] = "Phone number must be 10 digits.";
+    }
+
+    if ($data["course"] === "") {
+        $errors[] = "Please select a course.";
+    }
+
+    // Successful submission
+    if (empty($errors)) {
+
+        $submitted = true;
+
+        // Save application details in a text file
+        $file = sys_get_temp_dir() . "/applications.txt";
+
+        $entry = date("Y-m-d H:i:s") . " | " .
+                 implode(" | ", $data) . PHP_EOL;
+
+        file_put_contents($file, $entry, FILE_APPEND | LOCK_EX);
+    }
+}
+
+?>
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Moulya - Resume and Bio-data</title>
+    <meta charset="UTF-8">
 
-<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+    <title>Online Application Form</title>
 
-body {
-    font-family: Arial, sans-serif;
-    background: #eef2f7;
-    color: #333;
-}
+    <!-- jQuery -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
 
-header {
-    background: #152a4e;
-    color: white;
-    text-align: center;
-    padding: 35px 15px;
-}
+    <style>
 
-header h1 {
-    font-size: 30px;
-    margin-bottom: 10px;
-}
+        * {
+            box-sizing: border-box;
+        }
 
-nav {
-    background: #284878;
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    padding: 12px;
-    gap: 10px;
-}
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f1;
+            margin: 0;
+            padding: 30px 10px;
+        }
 
-nav button {
-    color: white;
-    background: transparent;
-    border: none;
-    padding: 13px 25px;
-    font-size: 16px;
-    cursor: pointer;
-    border-radius: 5px;
-}
+        .wrap {
+            max-width: 650px;
+            margin: auto;
+            background: white;
+            padding: 32px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+        }
 
-nav button:hover,
-nav button.active {
-    background: #152a4e;
-}
+        h1 {
+            font-family: Georgia, serif;
+            font-size: 32px;
+            color: #202b3b;
+            margin-top: 0;
+        }
 
-.page {
-    display: none;
-}
+        .sub {
+            color: #777;
+            font-size: 16px;
+        }
 
-.page.active {
-    display: block;
-}
+        label {
+            display: block;
+            font-weight: bold;
+            margin-top: 18px;
+            color: #263344;
+        }
 
-.container {
-    max-width: 900px;
-    margin: 35px auto;
-    padding: 35px;
-    background: white;
-    border-radius: 10px;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.10);
-}
+        input[type="text"],
+        input[type="email"],
+        input[type="tel"],
+        input[type="date"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            border: 1px solid #bbb;
+            border-radius: 6px;
+            font-size: 15px;
+        }
 
-.home {
-    text-align: center;
-    padding: 80px 25px;
-}
+        fieldset {
+            margin-top: 20px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            padding: 15px;
+        }
 
-.home h2 {
-    font-size: 30px;
-    border: none;
-}
+        legend {
+            font-weight: bold;
+        }
 
-h2 {
-    color: #152a4e;
-    margin: 25px 0 15px;
-    padding-bottom: 10px;
-    border-bottom: 2px solid #284878;
-}
+        .inline {
+            display: inline-block;
+            margin-right: 15px;
+            font-weight: normal;
+        }
 
-p {
-    line-height: 1.8;
-    margin-bottom: 12px;
-}
+        .inline input {
+            width: auto;
+        }
 
-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin: 20px 0;
-}
+        .btn {
+            display: inline-block;
+            background: #174a7e;
+            color: white;
+            padding: 13px 25px;
+            border: none;
+            border-radius: 5px;
+            margin-top: 22px;
+            cursor: pointer;
+            font-size: 16px;
+            text-decoration: none;
+        }
 
-th, td {
-    border: 1px solid #cbd3df;
-    padding: 14px;
-    text-align: left;
-}
+        .btn:hover {
+            background: #0d3155;
+        }
 
-th {
-    background: #dce6f5;
-    color: #152a4e;
-}
+        .alt {
+            background: transparent;
+            border: 1px solid #548b83;
+            color: #376d66;
+        }
 
-tr:nth-child(even) {
-    background: #f5f7fb;
-}
+        .alt:hover {
+            background: #376d66;
+            color: white;
+        }
 
-ul {
-    padding-left: 25px;
-    line-height: 2;
-}
+        .alert {
+            padding: 16px;
+            border-radius: 6px;
+            margin-top: 20px;
+        }
 
-.btn {
-    background: #284878;
-    color: white;
-    border: none;
-    border-radius: 5px;
-    padding: 13px 25px;
-    margin: 12px 5px;
-    cursor: pointer;
-    font-size: 15px;
-}
+        .error {
+            background: #ffe6e6;
+            color: #c62828;
+        }
 
-.btn:hover {
-    background: #152a4e;
-}
+        .success {
+            background: #e8f3f1;
+            color: #285d58;
+            font-weight: bold;
+        }
 
-footer {
-    background: #152a4e;
-    color: white;
-    text-align: center;
-    padding: 20px;
-    margin-top: 40px;
-}
+        .result {
+            background: #e8f3f1;
+            padding: 20px;
+            border-radius: 7px;
+            margin-top: 12px;
+        }
 
-@media(max-width: 600px) {
-    .container {
-        margin: 15px;
-        padding: 18px;
-    }
+        h2 {
+            font-family: Georgia, serif;
+            color: #263344;
+        }
 
-    header h1 {
-        font-size: 23px;
-    }
+        dl {
+            display: grid;
+            grid-template-columns: 150px 1fr;
+            gap: 14px;
+        }
 
-    nav button {
-        padding: 10px;
-        font-size: 14px;
-    }
+        dt {
+            color: #777;
+        }
 
-    table {
-        font-size: 12px;
-    }
+        dd {
+            margin: 0;
+            color: #263344;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
 
-    th, td {
-        padding: 8px;
-        overflow-wrap: anywhere;
-    }
-}
+        .err {
+            color: red;
+            font-size: 13px;
+        }
 
-@media print {
-    header, nav, footer, .btn {
-        display: none !important;
-    }
+        #count {
+            color: #777;
+            font-weight: normal;
+        }
 
-    body {
-        background: white;
-    }
+        @media print {
+            body {
+                background: white;
+            }
 
-    .page {
-        display: none !important;
-    }
+            .wrap {
+                border: none;
+            }
 
-    .page.active {
-        display: block !important;
-    }
+            .buttons {
+                display: none;
+            }
+        }
 
-    .container {
-        box-shadow: none;
-        margin: 0;
-        max-width: 100%;
-    }
-}
-</style>
+        @media(max-width: 480px) {
+            dl {
+                grid-template-columns: 110px 1fr;
+            }
+
+            .wrap {
+                padding: 20px;
+            }
+        }
+
+    </style>
+
 </head>
 
 <body>
 
-<header>
-    <h1>MY PERSONAL WEBSITE</h1>
-    <p>Resume and Bio-data Portfolio</p>
-    <p>Welcome, Moulya!</p>
-</header>
+<main class="wrap">
 
-<nav>
-    <button class="active" onclick="showPage('home',this)">HOME</button>
-    <button onclick="showPage('resume',this)">RESUME</button>
-    <button onclick="showPage('biodata',this)">BIO-DATA</button>
-</nav>
+    <h1>Online Application Form</h1>
 
-<!-- HOME PAGE -->
-
-<section id="home" class="page active">
-
-<div class="container home">
-
-    <h2>Welcome to My Website</h2>
-
-    <h3>Hello! I am Moulya</h3>
-
-    <p>
-        Welcome to my personal portfolio website.
-        This website contains my Resume and Bio-data.
+    <p class="sub">
+        Fill in your details and press submit.
+        Fields marked * are required.
     </p>
 
-    <p>
-        Here you can explore my educational qualifications,
-        technical skills, personal information and hobbies.
-    </p>
+    <?php if (!empty($errors)): ?>
 
-    <button class="btn" onclick="showPage('resume')">
-        VIEW MY RESUME
-    </button>
+        <div class="alert error" role="alert">
+            <ul>
+                <?php foreach ($errors as $error): ?>
+                    <li><?php echo $error; ?></li>
+                <?php endforeach; ?>
+            </ul>
+        </div>
 
-    <button class="btn" onclick="showPage('biodata')">
-        VIEW MY BIO-DATA
-    </button>
+    <?php endif; ?>
 
-</div>
-</section>
 
-<!-- RESUME PAGE -->
+    <?php if ($submitted): ?>
 
-<section id="resume" class="page">
+        <!-- Successful Submission Page -->
 
-<div class="container">
+        <div class="alert success">
+            Application submitted successfully!
+        </div>
 
-    <h2>MY RESUME</h2>
+        <section class="result">
 
-    <h2>Personal Information</h2>
+            <h2>Your submitted details</h2>
 
-    <table>
-        <tr>
-            <th>Name</th>
-            <td>Moulya</td>
-        </tr>
+            <dl>
 
-        <tr>
-            <th>USN</th>
-            <td>4CI24CS034</td>
-        </tr>
+                <dt>Name</dt>
+                <dd><?php echo $data["name"]; ?></dd>
 
-        <tr>
-            <th>Email</th>
-            <td>moulya@gmail.com</td>
-        </tr>
+                <dt>Email</dt>
+                <dd><?php echo $data["email"]; ?></dd>
 
-        <tr>
-            <th>College</th>
-            <td>Coorg Institute of Technology, Ponnampet</td>
-        </tr>
-    </table>
+                <dt>Phone</dt>
+                <dd><?php echo $data["phone"]; ?></dd>
 
-    <h2>Career Objective</h2>
+                <dt>Date of birth</dt>
+                <dd><?php echo $data["dob"] ?: "-"; ?></dd>
 
-    <p>
-        To obtain a challenging opportunity where I can
-        improve my technical knowledge, develop new skills
-        and contribute to organizational growth.
-    </p>
+                <dt>Gender</dt>
+                <dd><?php echo $data["gender"] ?: "-"; ?></dd>
 
-    <h2>Educational Qualifications</h2>
+                <dt>Course</dt>
+                <dd><?php echo $data["course"]; ?></dd>
 
-    <table>
-        <tr>
-            <th>Qualification</th>
-            <th>Institution</th>
-            <th>Year</th>
-        </tr>
+                <dt>Notes</dt>
+                <dd><?php echo $data["notes"] ?: "-"; ?></dd>
 
-        <tr>
-            <td>Degree</td>
-            <td>Coorg Institute of Technology, Ponnampet</td>
-            <td>Currently Pursuing</td>
-        </tr>
+            </dl>
 
-        <tr>
-            <td>PUC</td>
-            <td>Your PUC College Name</td>
-            <td>Your Year</td>
-        </tr>
+            <div class="buttons">
 
-        <tr>
-            <td>SSLC</td>
-            <td>Your School Name</td>
-            <td>Your Year</td>
-        </tr>
-    </table>
+                <button type="button" class="btn alt" id="printBtn">
+                    Print
+                </button>
 
-    <h2>Technical Skills</h2>
+                <a href="index.php" class="btn alt">
+                    New application
+                </a>
 
-    <ul>
-        <li>HTML</li>
-        <li>CSS</li>
-        <li>JavaScript</li>
-        <li>Python</li>
-        <li>MS Office</li>
-    </ul>
+            </div>
 
-    <h2>Projects</h2>
+        </section>
 
-    <p>
-        Developed a Resume and Bio-data Website
-        using HTML, CSS, JavaScript and jQuery.
-    </p>
 
-    <h2>Personal Strengths</h2>
+    <?php else: ?>
 
-    <ul>
-        <li>Hardworking</li>
-        <li>Quick Learner</li>
-        <li>Teamwork</li>
-        <li>Positive Attitude</li>
-    </ul>
+        <!-- Registration Form -->
 
-    <h2>Declaration</h2>
+        <form method="POST" id="appForm" novalidate>
 
-    <p>
-        I hereby declare that all the information
-        provided above is true to the best of my knowledge.
-    </p>
+            <label for="name">Full name *</label>
 
-    <button class="btn" onclick="printPage('resume')">
-        PRINT RESUME
-    </button>
+            <input type="text"
+                   id="name"
+                   name="name"
+                   value="<?php echo $data["name"]; ?>"
+                   required>
 
-</div>
-</section>
+            <span class="err" data-for="name"></span>
 
-<!-- BIO-DATA PAGE -->
 
-<section id="biodata" class="page">
+            <label for="email">Email address *</label>
 
-<div class="container">
+            <input type="email"
+                   id="email"
+                   name="email"
+                   value="<?php echo $data["email"]; ?>"
+                   required>
 
-    <h2>MY BIO-DATA</h2>
+            <span class="err" data-for="email"></span>
 
-    <h2>Personal Details</h2>
 
-    <table>
+            <label for="phone">Phone number *</label>
 
-        <tr>
-            <th>Name</th>
-            <td>Moulya</td>
-        </tr>
+            <input type="tel"
+                   id="phone"
+                   name="phone"
+                   maxlength="10"
+                   value="<?php echo $data["phone"]; ?>"
+                   required>
 
-        <tr>
-            <th>USN</th>
-            <td>4CI24CS034</td>
-        </tr>
+            <span class="err" data-for="phone"></span>
 
-        <tr>
-            <th>Date of Birth</th>
-            <td>20-09-2006</td>
-        </tr>
 
-        <tr>
-            <th>Nationality</th>
-            <td>Indian</td>
-        </tr>
+            <label for="dob">Date of birth</label>
 
-        <tr>
-            <th>College</th>
-            <td>Coorg Institute of Technology, Ponnampet</td>
-        </tr>
+            <input type="date"
+                   id="dob"
+                   name="dob"
+                   value="<?php echo $data["dob"]; ?>">
 
-        <tr>
-            <th>Email</th>
-            <td>moulya@gmail.com</td>
-        </tr>
 
-        <tr>
-            <th>Languages Known</th>
-            <td>Kannada, English, Hindi</td>
-        </tr>
+            <fieldset>
 
-        <tr>
-            <th>Address</th>
-            <td>Not Provided</td>
-        </tr>
+                <legend>Gender</legend>
 
-        <tr>
-            <th>Hobbies</th>
-            <td>Reading, Music and Learning Technology</td>
-        </tr>
+                <label class="inline">
+                    <input type="radio"
+                           name="gender"
+                           value="Female"
+                           <?php echo $data["gender"] === "Female" ? "checked" : ""; ?>>
+                    Female
+                </label>
 
-    </table>
+                <label class="inline">
+                    <input type="radio"
+                           name="gender"
+                           value="Male"
+                           <?php echo $data["gender"] === "Male" ? "checked" : ""; ?>>
+                    Male
+                </label>
 
-    <h2>Strengths</h2>
+                <label class="inline">
+                    <input type="radio"
+                           name="gender"
+                           value="Other"
+                           <?php echo $data["gender"] === "Other" ? "checked" : ""; ?>>
+                    Other
+                </label>
 
-    <ul>
-        <li>Hardworking</li>
-        <li>Self Confidence</li>
-        <li>Quick Learner</li>
-        <li>Positive Attitude</li>
-    </ul>
+            </fieldset>
 
-    <h2>Declaration</h2>
 
-    <p>
-        I declare that all the details mentioned above
-        are true and correct to the best of my knowledge.
-    </p>
+            <label for="course">Course *</label>
 
-    <button class="btn" onclick="printPage('biodata')">
-        PRINT BIO-DATA
-    </button>
+            <select id="course" name="course" required>
 
-</div>
-</section>
+                <option value="">Choose a course</option>
 
-<footer>
-    <p>Web Technology Lab Programming Assignment</p>
-    <p>© 2026 Moulya - Resume and Bio-data</p>
-</footer>
+                <?php foreach (["BCA", "BBA", "B.Com", "Engineering"] as $c): ?>
+
+                    <option value="<?php echo $c; ?>"
+                        <?php echo $data["course"] === $c ? "selected" : ""; ?>>
+
+                        <?php echo $c; ?>
+
+                    </option>
+
+                <?php endforeach; ?>
+
+            </select>
+
+            <span class="err" data-for="course"></span>
+
+
+            <label for="notes">
+                Additional notes
+                <small id="count">0/200</small>
+            </label>
+
+            <textarea id="notes"
+                      name="notes"
+                      rows="4"
+                      maxlength="200"><?php echo $data["notes"]; ?></textarea>
+
+
+            <button type="submit" class="btn">
+                Submit application
+            </button>
+
+        </form>
+
+    <?php endif; ?>
+
+</main>
+
+
+<!-- JavaScript and jQuery -->
 
 <script>
 
-// JavaScript page navigation with jQuery
-
-function showPage(pageId, button) {
-
-    $(".page").removeClass("active").hide();
-
-    $("#" + pageId).addClass("active").fadeIn(400);
-
-    $("nav button").removeClass("active");
-
-    if (button) {
-        $(button).addClass("active");
-    } else {
-        $("nav button").each(function() {
-            if ($(this).text().trim() === pageId.toUpperCase()) {
-                $(this).addClass("active");
-            }
-        });
-    }
-
-    window.scrollTo(0, 0);
-}
-
-// Print selected page
-
-function printPage(pageId) {
-    showPage(pageId);
-    window.print();
-}
-
-// Document ready
-
 $(document).ready(function() {
-    console.log("Moulya's Website Loaded Successfully!");
+
+    // Character counter
+    $("#notes").on("input", function() {
+
+        $("#count").text($(this).val().length + "/200");
+
+    });
+
+    // Form validation
+    $("#appForm").on("submit", function(event) {
+
+        let valid = true;
+
+        $(".err").text("");
+
+        let name = $("#name").val().trim();
+        let email = $("#email").val().trim();
+        let phone = $("#phone").val().trim();
+        let course = $("#course").val();
+
+        if (name === "") {
+            $('[data-for="name"]').text("Name is required.");
+            valid = false;
+        }
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            $('[data-for="email"]').text("Enter a valid email.");
+            valid = false;
+        }
+
+        if (!/^[0-9]{10}$/.test(phone)) {
+            $('[data-for="phone"]').text("Enter a 10 digit phone number.");
+            valid = false;
+        }
+
+        if (course === "") {
+            $('[data-for="course"]').text("Please select a course.");
+            valid = false;
+        }
+
+        if (!valid) {
+            event.preventDefault();
+        }
+
+    });
+
+    // Print button
+    $("#printBtn").on("click", function() {
+        window.print();
+    });
+
 });
 
 </script>
